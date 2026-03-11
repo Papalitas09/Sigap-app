@@ -4,15 +4,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title') - SIGAP</title>
+    <title>@yield('title') - SIGAP 99.00</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    {{-- KONFIGURASI PWA AGAR BISA DI-INSTALL --}}
+    {{-- PWA --}}
     <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#6f42c1">
 
-    <meta name="theme-color" content="#0d6efd">
+    <style>
+        body {
+            background: #f6f3ff;
+        }
+
+        /* NAVBAR */
+        .navbar-purple {
+            background: linear-gradient(135deg, #6f42c1, #8b5cf6);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* NAV LINK */
+        .nav-link {
+            color: white !important;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            opacity: 0.8;
+        }
+
+        /* BUTTON */
+        .btn-purple {
+            background: #6f42c1;
+            border: none;
+            color: white;
+        }
+
+        .btn-purple:hover {
+            background: #5b34a6;
+            color: white;
+        }
+
+        /* LOGOUT BUTTON */
+        .btn-logout {
+            background: #dc3545;
+            border: none;
+        }
+
+        /* CARD GLOBAL */
+        .card {
+            border-radius: 14px;
+        }
+
+        /* CONTAINER */
+        .main-container {
+            min-height: 80vh;
+        }
+    </style>
+
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -20,53 +76,102 @@
             });
         }
     </script>
+
 </head>
 
 <body>
 
-    <nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
+    {{-- NAVBAR --}}
+    <nav class="navbar navbar-expand navbar-dark navbar-purple shadow-sm mb-4">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="/">SIGAP APLIKASI</a>
+
+            <a class="navbar-brand" href="/">
+                SIGAP 99.00
+            </a>
+
             <div class="collapse navbar-collapse">
+
                 <ul class="navbar-nav ms-auto">
-                    {{-- LOGIKA 1: Jika yang datang adalah TAMU --}}
+
                     @guest
-                        <li class="nav-item"><a class="nav-link text-white" href="{{ route('login') }}">Login</a></li>
-                        <li class="nav-item"><a class="nav-link text-white" href="{{ route('register') }}">Daftar Akun</a>
+
+                        <li class="nav-item me-2">
+
+                            <a class="btn btn-light btn-sm rounded-pill px-3 fw-semibold" href="{{ route('login') }}">
+
+                                Login
+
+                            </a>
+
                         </li>
+
+
+                        <li class="nav-item">
+
+                            <a class="btn btn-outline-light btn-sm rounded-pill px-3 fw-semibold"
+                                href="{{ route('register') }}">
+
+                                Daftar
+
+                            </a>
+
+                        </li>
+
                     @endguest
-                    {{-- LOGIKA 2: Jika yang datang adalah PENGGUNA RESMI --}}
+
+
+                    {{-- USER LOGIN --}}
                     @auth
-                        {{-- Jika dia ADMIN, tampilkan menu Dashboard --}}
+
+                        {{-- ADMIN --}}
                         @if (Auth::user()->role == 'admin')
-                            <li class="nav-item"><a class="nav-link text-white fw-bold"
-                                    href="{{ route('admin.dashboard') }}">Dashboard Admin</a></li>
-                            {{-- Jika dia WARGA, tampilkan menu Lapor (Admin tidak akan bisa
-melihat ini!) --}}
+                            <li class="nav-item">
+                                <a class="nav-link fw-bold" href="{{ route('admin.dashboard') }}">
+                                    Dashboard Admin
+                                </a>
+                            </li>
+
+                            {{-- WARGA --}}
                         @elseif(Auth::user()->role == 'warga')
-                            <li class="nav-item"><a class="nav-link text-white" href="{{ route('user.lapor') }}">Tulis
-                                    Pengaduan</a></li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('user.lapor') }}">
+                                    Tulis Pengaduan
+                                </a>
+                            </li>
                         @endif
-                        {{-- Tombol Logout untuk Semua --}}
+
+
+                        {{-- LOGOUT --}}
                         <li class="nav-item ms-2">
+
                             <form action="{{ route('logout') }}" method="POST">
 
                                 @csrf
 
-                                <button class="btn btn-danger btn-sm mt-1 rounded-pill px-
-3">Logout</button>
+                                <button class="btn btn-danger btn-sm rounded-pill px-3 mt-1">
+                                    Logout
+                                </button>
 
                             </form>
+
                         </li>
+
                     @endauth
+
                 </ul>
+
             </div>
         </div>
     </nav>
 
-    <div class="container mt-4">
+
+    {{-- CONTENT --}}
+    <div class="container main-container">
+
         @yield('content')
+
     </div>
+
 
 </body>
 
